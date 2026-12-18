@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prepixa AI – Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080a0f;
+  --surface:#0f1117;
+  --surface2:#161922;
+  --surface3:#1e222e;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.13);
+  --text:#eef0f8;
+  --muted:#6b7194;
+  --muted2:#9196b3;
+  --blue:#4f8ef7;
+  --cyan:#38d9d6;
+  --purple:#a78bfa;
+  --green:#34d399;
+  --red:#f87171;
+  --orange:#fb923c;
+  --grad:linear-gradient(135deg,#4f8ef7 0%,#38d9d6 100%);
+  --grad2:linear-gradient(135deg,#a78bfa 0%,#4f8ef7 100%);
+}
+
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── BACKGROUND AMBIENT ── */
+.bg-ambient{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 20%, rgba(79,142,247,.08) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 40% at 80% 75%, rgba(56,217,214,.06) 0%,transparent 70%),
+    radial-gradient(ellipse 40% 30% at 60% 40%, rgba(167,139,250,.05) 0%,transparent 60%);
+}
+
+/* floating orbs */
+.orb{
+  position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;
+  animation:orbFloat 8s ease-in-out infinite;
+}
+.orb1{width:300px;height:300px;background:rgba(79,142,247,.07);top:-100px;left:-100px;animation-delay:0s}
+.orb2{width:250px;height:250px;background:rgba(56,217,214,.06);bottom:-80px;right:-80px;animation-delay:-3s}
+.orb3{width:200px;height:200px;background:rgba(167,139,250,.05);top:50%;left:60%;animation-delay:-5s}
+@keyframes orbFloat{
+  0%,100%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(20px,-20px) scale(1.05)}
+  66%{transform:translate(-10px,15px) scale(.97)}
+}
+
+/* ── PAGES ── */
+.page{display:none;position:relative;z-index:1;min-height:100vh}
+.page.active{display:flex}
+
+/* ════════════════════════════════════
+   LOGIN PAGE
+════════════════════════════════════ */
+#page-login{
+  align-items:center;justify-content:center;padding:20px;
+}
+
+.login-wrap{
+  width:100%;max-width:420px;
+  animation:slideUp .5s cubic-bezier(.4,0,.2,1) both;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+/* Logo */
+.auth-logo{
+  display:flex;align-items:center;gap:10px;justify-content:center;
+  margin-bottom:40px;
+}
+.auth-logo-mark{width:40px;height:40px}
+.auth-logo-mark svg{width:100%;height:100%}
+.auth-logo-text{
+  font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;
+  letter-spacing:-.02em;color:#fff;
+}
+.auth-logo-text span{
+  background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+/* Card */
+.auth-card{
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:24px;
+  padding:36px 36px 32px;
+  position:relative;overflow:hidden;
+}
+.auth-card::before{
+  content:'';position:absolute;inset:0;border-radius:24px;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%, rgba(79,142,247,.06) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+.auth-heading{
+  font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;
+  letter-spacing:-.025em;color:#fff;margin-bottom:6px;text-align:center;
+}
+.auth-sub{
+  font-size:.85rem;color:var(--muted2);text-align:center;margin-bottom:28px;line-height:1.5;
+}
+
+/* Google button */
+.google-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:12px;
+  background:#fff;color:#1a1a1a;
+  border:none;border-radius:14px;
+  padding:14px 20px;
+  font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 2px 12px rgba(0,0,0,.15);
+  position:relative;
+}
+.google-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.google-btn:active{transform:scale(.98)}
+.google-btn svg{width:20px;height:20px;flex-shrink:0}
+
+/* divider */
+.auth-divider{
+  display:flex;align-items:center;gap:14px;margin:22px 0;
+}
+.auth-divider::before,.auth-divider::after{
+  content:'';flex:1;height:1px;background:var(--border2);
+}
+.auth-divider span{font-size:.72rem;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+
+/* Email form */
+.auth-form{display:flex;flex-direction:column;gap:12px}
+.auth-input-wrap{position:relative}
+.auth-input{
+  width:100%;background:var(--surface2);border:1px solid var(--border2);
+  border-radius:12px;padding:12px 14px 12px 44px;
+  color:var(--text);font-size:.88rem;font-family:'DM Sans',sans-serif;
+  outline:none;transition:border-color .18s,box-shadow .18s;
+}
+.auth-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,142,247,.12)}
+.auth-input::placeholder{color:var(--muted)}
+.auth-input-icon{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--muted);pointer-events:none;
+}
+.auth-input-icon svg{width:16px;height:16px}
+
+.auth-forgot{
+  text-align:right;font-size:.75rem;color:var(--blue);cursor:pointer;
+  transition:opacity .15s;margin-top:-4px;
+}
+.auth-forgot:hover{opacity:.75}
+
+.auth-submit{
+  width:100%;background:var(--grad);color:#fff;
+  border:none;border-radius:12px;padding:13px;
+  font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;
+  cursor:pointer;transition:all .18s;margin-top:4px;
+  letter-spacing:.02em;
+}
+.auth-submit:hover{opacity:.88;transform:translateY(-1px)}
+.auth-submit:active{transform:scale(.98)}
+
+/* bottom link */
+.auth-bottom{
+  text-align:center;font-size:.8rem;color:var(--muted2);margin-top:20px;
+}
+.auth-bottom a{color:var(--blue);cursor:pointer;font-weight:500;text-decoration:none}
+.auth-bottom a:hover{text-decoration:underline}
+
+/* trust badges */
+.trust-row{
+  display:flex;align-items:center;justify-content:center;gap:20px;
+  margin-top:28px;
+}
+.trust-item{
+  display:flex;align-items:center;gap:5px;
+  font-size:.65rem;color:var(--muted);font-weight:500;letter-spacing:.04em;
+}
+.trust-item svg{width:12px;height:12px;color:var(--green)}
+
+/* loading state */
+.btn-loading{pointer-events:none;opacity:.7}
+.btn-loading::after{
+  content:'';display:inline-block;width:14px;height:14px;
+  border:2px solid rgba(255,255,255,.3);border-top-color:#fff;
+  border-radius:50%;animation:spin .6s linear infinite;margin-left:8px;vertical-align:middle;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* error */
+.auth-error{
+  background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);
+  border-radius:10px;padding:10px 14px;font-size:.78rem;color:var(--red);
+  display:none;align-items:center;gap:8px;
+}
+.auth-error.show{display:flex}
+.auth-error svg{width:14px;height:14px;flex-shrink:0}
+
+/* ════════════════════════════════════
+   REGISTRATION PAGE
+════════════════════════════════════ */
+#page-register{
+  align-items:flex-start;justify-content:center;
+  padding:32px 20px 60px;
+}
+
+.reg-wrap{
+  width:100%;max-width:680px;
+  animation:slideUp .45s cubic-bezier(.4,0,.2,1) both;
+}
+
+.reg-header{
+  display:flex;align-items:center;gap:10px;margin-bottom:32px;
+}
+.reg-logo-s{width:32px;height:32px}
+.reg-logo-s svg{width:100%;height:100%}
+.reg-brand{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;color:var(--text)}
+
+/* progress bar */
+.reg-progress{
+  display:flex;align-items:center;gap:0;margin-bottom:32px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:100px;padding:6px;
+}
+.reg-step{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:7px 10px;border-radius:100px;font-size:.73rem;font-weight:600;
+  color:var(--muted);transition:all .3s;cursor:default;
+}
+.reg-step.done{color:var(--green)}
+.reg-step.active{background:rgba(79,142,247,.15);color:var(--blue)}
+.reg-step-num{
+  width:20px;height:20px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.62rem;font-weight:700;border:1.5px solid currentColor;
+  flex-shrink:0;
+}
+.reg-step.done .reg-step-num{
+  background:var(--green);border-color:var(--green);color:#0a1a10;
+}
+.reg-step.active .reg-step-num{
+  background:var(--blue);border-color:var(--blue);color:#fff;
+}
+
+/* step indicator bar */
+.step-bar-wrap{margin-bottom:28px}
+.step-bar{height:3px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.step-bar-fill{height:100%;background:var(--grad);border-radius:2px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+
+/* form sections */
+.reg-card{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:22px;padding:32px;
+  position:relative;overflow:hidden;
+}
+.reg-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--grad);
+}
+
+.reg-section{display:none}
+.reg-section.active{display:block;animation:slideUp .3s ease both}
+
+.reg-section-title{
+  font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:800;
+  color:#fff;margin-bottom:5px;
+}
+.reg-section-sub{font-size:.83rem;color:var(--muted2);margin-bottom:24px;line-height:1.5}
+
+/* form grid */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-grid.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{
+  font-size:.65rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted2);
+}
+.form-input,.form-select,.form-textarea{
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:11px;padding:11px 14px;color:var(--text);
+  font-size:.87rem;font-family:'DM Sans',sans-serif;
+  outline:none;transition:border-color .18s,box-shadow .18s;
+  width:100%;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{
+  border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,142,247,.1);
+}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--muted)}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7194' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.form-textarea{resize:vertical;min-height:80px;line-height:1.5}
+
+/* avatar upload */
+.avatar-upload{
+  display:flex;align-items:center;gap:16px;margin-bottom:20px;
+}
+.avatar-preview{
+  width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--cyan));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:#fff;
+  flex-shrink:0;overflow:hidden;border:2px solid rgba(255,255,255,.1);
+  position:relative;cursor:pointer;
+}
+.avatar-preview img{width:100%;height:100%;object-fit:cover;display:none}
+.avatar-overlay{
+  position:absolute;inset:0;background:rgba(0,0,0,.5);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .15s;
+}
+.avatar-preview:hover .avatar-overlay{opacity:1}
+.avatar-overlay svg{width:20px;height:20px;color:#fff}
+.avatar-info{flex:1}
+.avatar-info-title{font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:3px}
+.avatar-info-sub{font-size:.72rem;color:var(--muted)}
+#avatar-file{display:none}
+
+/* subject pill selector */
+.subjects-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;
+}
+.subj-pill{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 12px;border-radius:11px;
+  background:var(--surface2);border:1.5px solid var(--border);
+  cursor:pointer;transition:all .18s;
+  font-size:.78rem;color:var(--muted2);font-weight:500;
+  -webkit-tap-highlight-color:transparent;
+}
+.subj-pill:hover{border-color:var(--border2);color:var(--text)}
+.subj-pill.selected{
+  background:rgba(79,142,247,.12);border-color:rgba(79,142,247,.45);
+  color:var(--blue);
+}
+.subj-pill-icon{font-size:1rem;flex-shrink:0}
+.subj-pill-check{
+  margin-left:auto;width:16px;height:16px;border-radius:4px;
+  border:1.5px solid var(--border2);display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;transition:all .15s;
+}
+.subj-pill.selected .subj-pill-check{
+  background:var(--blue);border-color:var(--blue);
+}
+.subj-pill-check svg{width:9px;height:9px;color:#fff;opacity:0;transition:opacity .12s}
+.subj-pill.selected .subj-pill-check svg{opacity:1}
+
+/* exam selector cards */
+.exam-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;
+}
+.exam-card{
+  padding:14px 16px;border-radius:13px;
+  background:var(--surface2);border:1.5px solid var(--border);
+  cursor:pointer;transition:all .18s;
+  -webkit-tap-highlight-color:transparent;
+}
+.exam-card:hover{border-color:var(--border2)}
+.exam-card.selected{
+  background:rgba(79,142,247,.1);border-color:rgba(79,142,247,.4);
+}
+.exam-card-icon{font-size:1.4rem;margin-bottom:7px}
+.exam-card-name{
+  font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;
+  color:var(--text);margin-bottom:2px;
+}
+.exam-card-desc{font-size:.7rem;color:var(--muted)}
+.exam-card.selected .exam-card-name{color:var(--blue)}
+
+/* preference toggles */
+.pref-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid var(--border);
+}
+.pref-row:last-child{border-bottom:none}
+.pref-info-title{font-size:.83rem;font-weight:500;color:var(--text);margin-bottom:2px}
+.pref-info-sub{font-size:.7rem;color:var(--muted)}
+.toggle{
+  width:42px;height:24px;border-radius:100px;background:var(--surface3);
+  border:1px solid var(--border2);position:relative;cursor:pointer;
+  transition:background .2s,border-color .2s;flex-shrink:0;
+}
+.toggle.on{background:var(--blue);border-color:var(--blue)}
+.toggle-knob{
+  position:absolute;top:3px;left:3px;
+  width:16px;height:16px;border-radius:50%;background:#fff;
+  transition:transform .2s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 1px 4px rgba(0,0,0,.25);
+}
+.toggle.on .toggle-knob{transform:translateX(18px)}
+
+/* study time selector */
+.time-pills{display:flex;gap:8px;flex-wrap:wrap}
+.time-pill{
+  padding:7px 14px;border-radius:9px;font-size:.75rem;font-weight:600;
+  cursor:pointer;background:var(--surface2);border:1.5px solid var(--border);
+  color:var(--muted2);transition:all .15s;
+}
+.time-pill.selected{
+  background:rgba(56,217,214,.12);border-color:rgba(56,217,214,.45);color:var(--cyan);
+}
+
+/* Google profile fetched banner */
+.google-profile-banner{
+  display:flex;align-items:center;gap:12px;
+  background:rgba(79,142,247,.08);border:1px solid rgba(79,142,247,.2);
+  border-radius:14px;padding:14px 16px;margin-bottom:20px;
+}
+.google-avatar{
+  width:44px;height:44px;border-radius:50%;overflow:hidden;
+  border:2px solid rgba(79,142,247,.3);flex-shrink:0;
+  background:var(--grad);display:flex;align-items:center;
+  justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;color:#fff;
+}
+.google-profile-info{}
+.google-profile-name{font-size:.88rem;font-weight:600;color:var(--text)}
+.google-profile-email{font-size:.72rem;color:var(--muted2)}
+.google-verified{
+  margin-left:auto;display:flex;align-items:center;gap:4px;
+  font-size:.65rem;font-weight:600;color:var(--green);letter-spacing:.04em;
+  text-transform:uppercase;flex-shrink:0;
+}
+.google-verified svg{width:12px;height:12px}
+
+/* nav buttons */
+.reg-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:26px;gap:10px;
+}
+.reg-back{
+  display:flex;align-items:center;gap:6px;
+  background:transparent;border:1px solid var(--border2);
+  color:var(--muted2);border-radius:11px;padding:11px 18px;
+  font-size:.8rem;font-weight:600;cursor:pointer;transition:all .15s;
+}
+.reg-back:hover{background:var(--surface2);color:var(--text)}
+.reg-back svg{width:14px;height:14px}
+.reg-next{
+  flex:1;background:var(--grad);color:#fff;border:none;
+  border-radius:11px;padding:12px 24px;
+  font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;
+  cursor:pointer;transition:all .18s;display:flex;align-items:center;
+  justify-content:center;gap:7px;
+}
+.reg-next:hover{opacity:.88;transform:translateY(-1px)}
+.reg-next:active{transform:scale(.98)}
+.reg-next svg{width:14px;height:14px}
+
+/* success screen */
+.success-screen{
+  text-align:center;padding:16px 0;
+  animation:successPop .5s cubic-bezier(.4,0,.2,1) both;
+}
+@keyframes successPop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.success-icon{
+  width:80px;height:80px;border-radius:50%;
+  background:rgba(52,211,153,.12);border:2px solid rgba(52,211,153,.3);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 20px;font-size:2rem;
+}
+.success-title{
+  font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;
+  color:#fff;margin-bottom:8px;letter-spacing:-.02em;
+}
+.success-sub{font-size:.85rem;color:var(--muted2);line-height:1.65;margin-bottom:28px;max-width:340px;margin-left:auto;margin-right:auto}
+.success-tags{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:28px;
+}
+.success-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:20px;padding:5px 12px;font-size:.73rem;color:var(--muted2);
+}
+.success-btn{
+  background:var(--grad);color:#fff;border:none;border-radius:13px;
+  padding:14px 36px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;
+  cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:8px;
+}
+.success-btn:hover{opacity:.88;transform:translateY(-2px);box-shadow:0 12px 32px rgba(79,142,247,.25)}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:600px){
+  .auth-card{padding:24px 20px}
+  .reg-card{padding:22px 18px}
+  .form-grid{grid-template-columns:1fr}
+  .subjects-grid{grid-template-columns:repeat(2,1fr)}
+  .exam-grid{grid-template-columns:repeat(2,1fr)}
+  .reg-progress{gap:0;padding:4px}
+  .reg-step{padding:6px 6px;font-size:.65rem;gap:5px}
+  .success-title{font-size:1.3rem}
+}
+@media(max-width:380px){
+  .subjects-grid{grid-template-columns:1fr 1fr}
+  .exam-grid{grid-template-columns:1fr}
+  .reg-step span:not(.reg-step-num){display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ambient background -->
+<div class="bg-ambient"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- ════════════════════════════════════
+     LOGIN PAGE
+════════════════════════════════════ -->
+<div class="page active" id="page-login">
+  <div class="login-wrap">
+
+    <!-- Logo -->
+    <div class="auth-logo">
+      <div class="auth-logo-mark">
+        <svg viewBox="0 0 100 120" fill="none">
+          <defs>
+            <linearGradient id="lg1" x1="0" y1="0" x2="100" y2="120" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a78bfa"/>
+            </linearGradient>
+            <linearGradient id="lg2" x1="0" y1="0" x2="80" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/>
+            </linearGradient>
+          </defs>
+          <polygon points="40,8 80,22 40,36 0,22" fill="url(#lg2)"/>
+          <line x1="80" y1="22" x2="80" y2="38" stroke="url(#lg2)" stroke-width="3"/>
+          <circle cx="80" cy="40" r="4" fill="url(#lg2)"/>
+          <path d="M18 44 Q18 44 18 108 L32 108 L32 82 Q32 82 54 82 Q76 82 76 63 Q76 44 54 44 Z M32 58 L50 58 Q60 58 60 63 Q60 68 50 68 L32 68 Z" fill="url(#lg1)"/>
+          <path d="M18 84 L18 116 L28 108 L38 116 L38 84 Z" fill="url(#lg1)" opacity="0.8"/>
+          <path d="M52 62 L54 58 L56 62 L60 64 L56 66 L54 70 L52 66 L48 64 Z" fill="white" opacity="0.9"/>
+        </svg>
+      </div>
+      <div class="auth-logo-text">Prepixa<span>.ai</span></div>
+    </div>
+
+    <!-- Card -->
+    <div class="auth-card">
+      <h1 class="auth-heading">Welcome back 👋</h1>
+      <p class="auth-sub">Sign in to continue your study journey</p>
+
+      <!-- Error message -->
+      <div class="auth-error" id="login-error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="login-error-msg">Invalid email or password</span>
+      </div>
+
+      <!-- Google Sign In -->
+      <button class="google-btn" id="google-login-btn" onclick="handleGoogleLogin()">
+        <!-- Google G logo SVG -->
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <!-- Divider -->
+      <div class="auth-divider"><span>or</span></div>
+
+      <!-- Email form -->
+      <form class="auth-form" onsubmit="handleEmailLogin(event)">
+        <div class="auth-input-wrap">
+          <div class="auth-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+          <input class="auth-input" type="email" id="login-email" placeholder="your@email.com" autocomplete="email">
+        </div>
+        <div class="auth-input-wrap">
+          <div class="auth-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <input class="auth-input" type="password" id="login-password" placeholder="Password" autocomplete="current-password">
+        </div>
+        <div class="auth-forgot" onclick="showToast('Password reset is not set up yet. Use Google sign-in.')">Forgot password?</div>
+        <button class="auth-submit" type="submit" id="email-login-btn">Sign In</button>
+      </form>
+
+      <div class="auth-bottom">
+        Don't have an account? <a onclick="goToRegister('email')">Create one free</a>
+      </div>
+    </div>
+
+    <!-- Trust badges -->
+    <div class="trust-row">
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Secure & Private
+      </div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        100% Free to Start
+      </div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        AI-Powered
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     REGISTRATION PAGE
+════════════════════════════════════ -->
+<div class="page" id="page-register">
+  <div class="reg-wrap">
+
+    <!-- Header -->
+    <div class="reg-header">
+      <div class="reg-logo-s">
+        <svg viewBox="0 0 100 120" fill="none">
+          <defs>
+            <linearGradient id="lg3" x1="0" y1="0" x2="100" y2="120" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a78bfa"/>
+            </linearGradient>
+            <linearGradient id="lg4" x1="0" y1="0" x2="80" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/>
+            </linearGradient>
+          </defs>
+          <polygon points="40,8 80,22 40,36 0,22" fill="url(#lg4)"/>
+          <line x1="80" y1="22" x2="80" y2="38" stroke="url(#lg4)" stroke-width="3"/>
+          <circle cx="80" cy="40" r="4" fill="url(#lg4)"/>
+          <path d="M18 44 Q18 44 18 108 L32 108 L32 82 Q32 82 54 82 Q76 82 76 63 Q76 44 54 44 Z M32 58 L50 58 Q60 58 60 63 Q60 68 50 68 L32 68 Z" fill="url(#lg3)"/>
+          <path d="M18 84 L18 116 L28 108 L38 116 L38 84 Z" fill="url(#lg3)" opacity="0.8"/>
+          <path d="M52 62 L54 58 L56 62 L60 64 L56 66 L54 70 L52 66 L48 64 Z" fill="white" opacity="0.9"/>
+        </svg>
+      </div>
+      <span class="reg-brand">Prepixa.ai</span>
+      <span style="margin-left:auto;font-size:.75rem;color:var(--muted)">Already registered? <a style="color:var(--blue);cursor:pointer" onclick="showPage('login')">Sign in</a></span>
+    </div>
+
+    <!-- Step progress -->
+    <div class="reg-progress" id="reg-progress">
+      <div class="reg-step active" data-step="1" id="rstep-1">
+        <span class="reg-step-num">1</span><span>Profile</span>
+      </div>
+      <div class="reg-step" data-step="2" id="rstep-2">
+        <span class="reg-step-num">2</span><span>Education</span>
+      </div>
+      <div class="reg-step" data-step="3" id="rstep-3">
+        <span class="reg-step-num">3</span><span>Subjects</span>
+      </div>
+      <div class="reg-step" data-step="4" id="rstep-4">
+        <span class="reg-step-num">4</span><span>Preferences</span>
+      </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="step-bar-wrap">
+      <div class="step-bar"><div class="step-bar-fill" id="step-bar-fill" style="width:25%"></div></div>
+    </div>
+
+    <!-- Card -->
+    <div class="reg-card">
+
+      <!-- ── STEP 1: Personal Profile ── -->
+      <div class="reg-section active" id="rsec-1">
+        <div class="reg-section-title">Let's set up your profile ✨</div>
+        <div class="reg-section-sub">Tell us a bit about yourself. This helps us personalise your experience.</div>
+
+        <!-- Google prefill banner (shown after google login) -->
+        <div class="google-profile-banner" id="google-banner" style="display:none">
+          <div class="google-avatar" id="google-avatar-icon">A</div>
+          <div class="google-profile-info">
+            <div class="google-profile-name" id="google-profile-name">Your name</div>
+            <div class="google-profile-email" id="google-profile-email">you@gmail.com</div>
+          </div>
+          <div class="google-verified">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            Google Verified
+          </div>
+        </div>
+
+        <!-- Avatar upload -->
+        <div class="avatar-upload">
+          <div class="avatar-preview" id="avatar-preview" onclick="document.getElementById('avatar-file').click()">
+            <span id="avatar-initials">?</span>
+            <img id="avatar-img" src="" alt="">
+            <div class="avatar-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+          </div>
+          <input type="file" id="avatar-file" accept="image/*" onchange="handleAvatarUpload(event)">
+          <div class="avatar-info">
+            <div class="avatar-info-title">Profile Photo</div>
+            <div class="avatar-info-sub">Click to upload. JPG, PNG supported.<br>Optional but recommended.</div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">First Name *</label>
+            <input class="form-input" id="reg-fname" placeholder="Aryan" oninput="updateInitials()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input class="form-input" id="reg-lname" placeholder="Kumar">
+          </div>
+        </div>
+        <div class="form-grid full">
+          <div class="form-group">
+            <label class="form-label">Email Address *</label>
+            <input class="form-input" id="reg-email" type="email" placeholder="aryan@gmail.com">
+          </div>
+        </div>
+                <div class="form-grid full" id="reg-password-row" style="display:none">
+          <div class="form-group">
+            <label class="form-label">Create Password * (min 8 characters)</label>
+            <input class="form-input" id="reg-password" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+          </div>
+        </div>
+<div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Phone (optional)</label>
+            <input class="form-input" id="reg-phone" type="tel" placeholder="+91 98765 43210">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date of Birth</label>
+            <input class="form-input" id="reg-dob" type="date">
+          </div>
+        </div>
+        <div class="form-grid full">
+          <div class="form-group">
+            <label class="form-label">Bio (optional)</label>
+            <textarea class="form-textarea" id="reg-bio" placeholder="Tell us something about yourself..."></textarea>
+          </div>
+        </div>
+
+        <div class="reg-nav">
+          <button class="reg-back" onclick="showPage('login')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Back
+          </button>
+          <button class="reg-next" onclick="nextStep(1)">
+            Continue
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── STEP 2: Education ── -->
+      <div class="reg-section" id="rsec-2">
+        <div class="reg-section-title">Your Education 🎓</div>
+        <div class="reg-section-sub">We'll auto-load your syllabus and subjects based on your class and target exam.</div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Current Class / Year *</label>
+            <select class="form-select" id="reg-class">
+              <option value="">Select class</option>
+              <option value="class8">Class 8</option>
+              <option value="class9">Class 9</option>
+              <option value="class10">Class 10</option>
+              <option value="class11">Class 11</option>
+              <option value="class12">Class 12</option>
+              <option value="btech1">B.Tech 1st Year</option>
+              <option value="btech2">B.Tech 2nd Year</option>
+              <option value="btech3">B.Tech 3rd Year</option>
+              <option value="btech4">B.Tech 4th Year</option>
+              <option value="bca">BCA</option>
+              <option value="bsc">B.Sc</option>
+              <option value="mca">MCA / M.Tech</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Board / University</label>
+            <select class="form-select" id="reg-board">
+              <option value="">Select board</option>
+              <option value="cbse">CBSE</option>
+              <option value="icse">ICSE / ISC</option>
+              <option value="state">State Board</option>
+              <option value="ib">IB</option>
+              <option value="university">University (UG/PG)</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:18px">
+          <label class="form-label">School / College Name</label>
+          <input class="form-input" id="reg-school" placeholder="e.g. Delhi Public School, IIT Delhi...">
+        </div>
+
+        <div class="form-group" style="margin-bottom:8px">
+          <label class="form-label">Target Exam *</label>
+        </div>
+        <div class="exam-grid" id="exam-grid">
+          <div class="exam-card selected" data-exam="jee_class12" onclick="selectExam(this)">
+            <div class="exam-card-icon">⚛️</div>
+            <div class="exam-card-name">JEE Mains / Advanced</div>
+            <div class="exam-card-desc">Engineering entrance</div>
+          </div>
+          <div class="exam-card" data-exam="neet" onclick="selectExam(this)">
+            <div class="exam-card-icon">🧬</div>
+            <div class="exam-card-name">NEET</div>
+            <div class="exam-card-desc">Medical entrance</div>
+          </div>
+          <div class="exam-card" data-exam="cbse_class10" onclick="selectExam(this)">
+            <div class="exam-card-icon">📚</div>
+            <div class="exam-card-name">Board Exams</div>
+            <div class="exam-card-desc">Class 10 / 12 Boards</div>
+          </div>
+          <div class="exam-card" data-exam="upsc" onclick="selectExam(this)">
+            <div class="exam-card-icon">🏛️</div>
+            <div class="exam-card-name">UPSC / SSC</div>
+            <div class="exam-card-desc">Government exams</div>
+          </div>
+          <div class="exam-card" data-exam="cat" onclick="selectExam(this)">
+            <div class="exam-card-icon">📊</div>
+            <div class="exam-card-name">CAT / MBA</div>
+            <div class="exam-card-desc">Management entrance</div>
+          </div>
+          <div class="exam-card" data-exam="custom" onclick="selectExam(this)">
+            <div class="exam-card-icon">✏️</div>
+            <div class="exam-card-name">Custom / Other</div>
+            <div class="exam-card-desc">I'll add my own</div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:14px">
+          <label class="form-label">Target Year</label>
+          <select class="form-select" id="reg-year">
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+          </select>
+        </div>
+
+        <div class="reg-nav">
+          <button class="reg-back" onclick="prevStep(2)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Back
+          </button>
+          <button class="reg-next" onclick="nextStep(2)">
+            Continue
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── STEP 3: Subjects ── -->
+      <div class="reg-section" id="rsec-3">
+        <div class="reg-section-title">Choose your subjects 📖</div>
+        <div class="reg-section-sub">Select all the subjects you want to study. You can always add more later.</div>
+
+        <div class="subjects-grid" id="subjects-picker"></div>
+
+        <div class="form-group" style="margin-top:6px">
+          <label class="form-label">Add Custom Subject</label>
+          <div style="display:flex;gap:8px">
+            <input class="form-input" id="custom-subj-input" placeholder="e.g. Sanskrit, Economics..." style="flex:1">
+            <button onclick="addCustomSubject()" style="background:var(--grad);color:#fff;border:none;border-radius:11px;padding:0 18px;font-size:.8rem;font-weight:600;cursor:pointer;white-space:nowrap">+ Add</button>
+          </div>
+        </div>
+
+        <div id="custom-subjects-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"></div>
+
+        <div class="reg-nav">
+          <button class="reg-back" onclick="prevStep(3)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Back
+          </button>
+          <button class="reg-next" onclick="nextStep(3)">
+            Continue
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── STEP 4: Preferences ── -->
+      <div class="reg-section" id="rsec-4">
+        <div class="reg-section-title">Study Preferences ⚙️</div>
+        <div class="reg-section-sub">Customise how Prepixa works for you. These can be changed anytime in settings.</div>
+
+        <div class="form-group" style="margin-bottom:18px">
+          <label class="form-label">Daily Study Goal</label>
+          <div class="time-pills" id="study-time-pills">
+            <div class="time-pill" onclick="selectTimePill(this)">30 min</div>
+            <div class="time-pill selected" onclick="selectTimePill(this)">1 hour</div>
+            <div class="time-pill" onclick="selectTimePill(this)">2 hours</div>
+            <div class="time-pill" onclick="selectTimePill(this)">3 hours</div>
+            <div class="time-pill" onclick="selectTimePill(this)">4+ hours</div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:18px">
+          <label class="form-label">Preferred Study Time</label>
+          <select class="form-select" id="reg-study-time">
+            <option value="morning">Morning (6 AM – 12 PM)</option>
+            <option value="afternoon">Afternoon (12 PM – 5 PM)</option>
+            <option value="evening" selected>Evening (5 PM – 9 PM)</option>
+            <option value="night">Night (9 PM – 2 AM)</option>
+            <option value="flexible">Flexible</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom:8px">
+          <label class="form-label">Notifications & Features</label>
+        </div>
+
+        <div>
+          <div class="pref-row">
+            <div>
+              <div class="pref-info-title">Daily Streak Reminders</div>
+              <div class="pref-info-sub">Get reminded to study daily to keep your streak</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="pref-row">
+            <div>
+              <div class="pref-info-title">AI Study Tips</div>
+              <div class="pref-info-sub">Personalised tips based on your progress</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="pref-row">
+            <div>
+              <div class="pref-info-title">Focus Music Autoplay</div>
+              <div class="pref-info-sub">Play study music when you start a session</div>
+            </div>
+            <div class="toggle" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="pref-row">
+            <div>
+              <div class="pref-info-title">Mock Test Alerts</div>
+              <div class="pref-info-sub">Weekly practice test reminders</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="pref-row">
+            <div>
+              <div class="pref-info-title">Community Updates</div>
+              <div class="pref-info-sub">Peer challenges and community activity</div>
+            </div>
+            <div class="toggle" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:18px">
+          <label class="form-label">Referral Code (optional)</label>
+          <input class="form-input" id="reg-referral" placeholder="Enter referral code for bonus credits">
+        </div>
+
+        <div class="reg-nav">
+          <button class="reg-back" onclick="prevStep(4)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Back
+          </button>
+          <button class="reg-next" id="reg-finish-btn" onclick="finishRegistration()" style="background:linear-gradient(135deg,#34d399,#38d9d6)">
+            🚀 Create My Account
+          </button>
+        </div>
+      </div>
+
+      <!-- ── SUCCESS ── -->
+      <div class="reg-section" id="rsec-success">
+        <div class="success-screen">
+          <div class="success-icon">🎉</div>
+          <div class="success-title">You're all set!</div>
+          <p class="success-sub">Your Prepixa AI account is ready. Your subjects and syllabus have been loaded. Time to start your prep journey!</p>
+          <div class="success-tags" id="success-tags"></div>
+          <button class="success-btn" onclick="goToDashboard()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            Go to Dashboard
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /reg-card -->
+  </div><!-- /reg-wrap -->
+</div><!-- /page-register -->
+
+<!-- Toast -->
+<div id="toast" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:#1e222e;border:1px solid rgba(255,255,255,.13);color:#eef0f8;padding:9px 18px;border-radius:40px;font-size:.76rem;font-weight:500;z-index:999;opacity:0;transition:all .28s;pointer-events:none;white-space:nowrap"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/supabase.js"></script>
+<script>
+// ═══════════════════════════════════
+// PAGE ROUTING
+// ═══════════════════════════════════
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+}
+
+// ═══════════════════════════════════
+// TOAST
+// ═══════════════════════════════════
+let toastT=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(16px)';},2800);
+}
+
+// ═══════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════
+// Which way the user is registering: 'google' | 'session' (already signed in) | 'email' (new account)
+let regMethod='email';
+let regPhoto=null;
+const SUBJECT_COLORS=['#4f8ef7','#38d9d6','#a78bfa','#fb923c','#34d399','#f472b6','#f87171','#fbbf24'];
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function showLoginError(msg){
+  document.getElementById('login-error-msg').textContent=msg;
+  document.getElementById('login-error').classList.add('show');
+}
+
+async function handleGoogleLogin(){
+  if(!PX.configured){showLoginError('Setup needed: add your Supabase URL and anon key in js/config.js');return;}
+  const btn=document.getElementById('google-login-btn');
+  const original=btn.innerHTML;
+  btn.classList.add('btn-loading');
+  btn.textContent=' Redirecting to Google...';
+  try{
+    await PX.signInGoogle();   // browser goes to Google and comes back to this page
+  }catch(e){
+    btn.classList.remove('btn-loading');
+    btn.innerHTML=original;
+    showLoginError(e.message);
+  }
+}
+
+async function handleEmailLogin(e){
+  e.preventDefault();
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-password').value;
+  if(!email||!pass){showLoginError('Please fill in all fields');return;}
+  if(!PX.configured){showLoginError('Setup needed: add your Supabase URL and anon key in js/config.js');return;}
+  const btn=document.getElementById('email-login-btn');
+  btn.classList.add('btn-loading');
+  btn.textContent=' Signing in...';
+  try{
+    await PX.signInEmail(email,pass);
+    await routeAfterAuth();
+  }catch(err){
+    btn.classList.remove('btn-loading');
+    btn.textContent='Sign In';
+    showLoginError(err.message);
+  }
+}
+
+// After any successful sign-in: dashboard if onboarded, otherwise registration
+async function routeAfterAuth(){
+  const session=await PX.getSession();
+  if(!session){showPage('login');return;}
+  const u=session.user, meta=u.user_metadata||{};
+  let profile=await PX.getProfile();
+
+  // Email signup that needed confirmation: apply the form they filled in earlier
+  const pending=PX.takePending();
+  if(pending && (!profile||!profile.onboarded) && (pending.email||'').toLowerCase()===(u.email||'').toLowerCase()){
+    profile=await PX.saveProfile(pending.profile);
+    if(pending.subjects&&pending.subjects.length) await PX.upsertSubjects(pending.subjects);
+  }
+
+  if(profile&&profile.onboarded){window.location.replace('app.html');return;}
+
+  const isGoogle=(u.app_metadata&&u.app_metadata.provider)==='google';
+  goToRegister(isGoogle?'google':'session',{
+    name:(profile&&profile.full_name)||meta.full_name||meta.name||'',
+    email:u.email,
+    photo:meta.avatar_url||meta.picture||null,
+  });
+}
+
+// ═══════════════════════════════════
+// GO TO REGISTER
+// ═══════════════════════════════════
+function goToRegister(method, user=null){
+  regMethod=method;
+  showPage('register');
+  currentStep=1;
+  updateStepUI(1);
+
+  document.getElementById('reg-password-row').style.display=method==='email'?'':'none';
+  const emailInput=document.getElementById('reg-email');
+  const banner=document.getElementById('google-banner');
+
+  if(user){
+    const parts=(user.name||'').trim().split(/\s+/).filter(Boolean);
+    document.getElementById('reg-fname').value=parts[0]||'';
+    document.getElementById('reg-lname').value=parts.slice(1).join(' ');
+    emailInput.value=user.email||'';
+    emailInput.readOnly=true;           // the verified account email
+    regPhoto=user.photo||null;
+    if(method==='google'){
+      banner.style.display='flex';
+      document.getElementById('google-profile-name').textContent=user.name||user.email;
+      document.getElementById('google-profile-email').textContent=user.email||'';
+      const av=document.getElementById('google-avatar-icon');
+      if(user.photo){
+        av.textContent='';
+        const im=document.createElement('img');
+        im.src=user.photo;im.referrerPolicy='no-referrer';
+        im.style.cssText='width:100%;height:100%;object-fit:cover';
+        av.appendChild(im);
+      }else{
+        av.textContent=((user.name||user.email||'?')[0]||'?').toUpperCase();
+      }
+    }
+    updateInitials();
+  }else{
+    emailInput.readOnly=false;
+    banner.style.display='none';
+  }
+  renderSubjectsPicker();
+}
+
+// ═══════════════════════════════════
+// REGISTRATION STEPS
+// ═══════════════════════════════════
+let currentStep=1;
+const totalSteps=4;
+
+function nextStep(step){
+  // Validate
+  if(step===1){
+    const fname=document.getElementById('reg-fname').value.trim();
+    const email=document.getElementById('reg-email').value.trim();
+    if(!fname){showToast('Please enter your first name');return;}
+    if(!email||!email.includes('@')){showToast('Please enter a valid email');return;}
+    if(regMethod==='email' && document.getElementById('reg-password').value.length<8){showToast('Password must be at least 8 characters');return;}
+  }
+  if(step===2){
+    const cls=document.getElementById('reg-class').value;
+    if(!cls){showToast('Please select your class');return;}
+  }
+  if(step===3){
+    const selected=document.querySelectorAll('.subj-pill.selected');
+    if(selected.length===0){showToast('Select at least one subject');return;}
+  }
+
+  currentStep=step+1;
+  updateStepUI(currentStep);
+}
+
+function prevStep(step){
+  currentStep=step-1;
+  updateStepUI(currentStep);
+}
+
+function updateStepUI(step){
+  // Show correct section
+  document.querySelectorAll('.reg-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('rsec-'+step).classList.add('active');
+
+  // Update progress steps
+  document.querySelectorAll('.reg-step').forEach(s=>{
+    const n=parseInt(s.dataset.step);
+    s.classList.remove('active','done');
+    if(n<step) s.classList.add('done');
+    else if(n===step) s.classList.add('active');
+    // Update done icon
+    const num=s.querySelector('.reg-step-num');
+    if(n<step) num.innerHTML='<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+    else num.textContent=n;
+  });
+
+  // Update bar
+  const pct=(step/totalSteps)*100;
+  document.getElementById('step-bar-fill').style.width=pct+'%';
+
+  window.scrollTo(0,0);
+}
+
+// ═══════════════════════════════════
+// AVATAR
+// ═══════════════════════════════════
+function handleAvatarUpload(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const img=document.getElementById('avatar-img');
+    img.src=ev.target.result;img.style.display='block';
+    document.getElementById('avatar-initials').style.display='none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateInitials(){
+  const f=document.getElementById('reg-fname').value.trim();
+  const l=document.getElementById('reg-lname').value.trim();
+  const initials=(f[0]||'')+(l[0]||f[1]||'');
+  document.getElementById('avatar-initials').textContent=initials.toUpperCase()||'?';
+}
+
+// ═══════════════════════════════════
+// EXAM SELECTOR
+// ═══════════════════════════════════
+function selectExam(el){
+  document.querySelectorAll('.exam-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  // Re-render subjects based on exam
+  renderSubjectsPicker();
+}
+
+// ═══════════════════════════════════
+// SUBJECTS PICKER
+// ═══════════════════════════════════
+const ALL_SUBJECTS=[
+  {name:'Mathematics',icon:'📐'},
+  {name:'Physics',icon:'⚛️'},
+  {name:'Chemistry',icon:'🧪'},
+  {name:'Biology',icon:'🧬'},
+  {name:'Computer Science',icon:'💻'},
+  {name:'History',icon:'📜'},
+  {name:'Geography',icon:'🌍'},
+  {name:'Political Science',icon:'⚖️'},
+  {name:'Economics',icon:'📊'},
+  {name:'English',icon:'📝'},
+  {name:'Hindi',icon:'🔤'},
+  {name:'Accountancy',icon:'🧾'},
+  {name:'Business Studies',icon:'💼'},
+  {name:'Psychology',icon:'🧠'},
+  {name:'Sociology',icon:'👥'},
+  {name:'Physical Education',icon:'🏃'},
+];
+
+const EXAM_SUBJECTS={
+  jee_class12:['Mathematics','Physics','Chemistry'],
+  neet:['Physics','Chemistry','Biology'],
+  cbse_class10:['Mathematics','Physics','Chemistry','Biology','History','Geography','Economics'],
+  upsc:['History','Geography','Political Science','Economics'],
+  cat:['Mathematics','Economics','English'],
+  custom:[],
+};
+
+function renderSubjectsPicker(){
+  const selectedExam=document.querySelector('.exam-card.selected');
+  const examKey=selectedExam?selectedExam.dataset.exam:'jee_class12';
+  const recommended=EXAM_SUBJECTS[examKey]||[];
+  const grid=document.getElementById('subjects-picker');
+
+  grid.innerHTML=ALL_SUBJECTS.map(s=>{
+    const isRec=recommended.includes(s.name);
+    return `<div class="subj-pill ${isRec?'selected':''}" onclick="toggleSubject(this)">
+      <span class="subj-pill-icon">${s.icon}</span>
+      <span>${s.name}</span>
+      <span class="subj-pill-check">
+        <svg viewBox="0 0 12 10" fill="none"><polyline points="1,5 4,8 11,1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </span>
+    </div>`;
+  }).join('');
+}
+
+function toggleSubject(el){
+  el.classList.toggle('selected');
+}
+
+let customSubjects=[];
+function addCustomSubject(){
+  const input=document.getElementById('custom-subj-input');
+  const val=input.value.trim();
+  if(!val) return;
+  if(customSubjects.includes(val)){showToast('Already added');return;}
+  customSubjects.push(val);
+  input.value='';
+
+  const list=document.getElementById('custom-subjects-list');
+  const tag=document.createElement('div');
+  tag.style.cssText='display:inline-flex;align-items:center;gap:6px;background:rgba(79,142,247,.12);border:1px solid rgba(79,142,247,.3);color:var(--blue);border-radius:20px;padding:5px 12px;font-size:.74rem;cursor:pointer';
+  tag.innerHTML=`✏️ ${val} <span onclick="removeCustom(this,'${val}')" style="opacity:.6;margin-left:2px">×</span>`;
+  list.appendChild(tag);
+  showToast('✅ '+val+' added!');
+}
+
+function removeCustom(el, name){
+  customSubjects=customSubjects.filter(s=>s!==name);
+  el.parentElement.remove();
+}
+
+// ═══════════════════════════════════
+// PREFERENCES
+// ═══════════════════════════════════
+function selectTimePill(el){
+  document.querySelectorAll('.time-pill').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ═══════════════════════════════════
+// FINISH REGISTRATION
+// ═══════════════════════════════════
+async function finishRegistration(){
+  const btn=document.getElementById('reg-finish-btn');
+  const reset=(msg)=>{btn.textContent='🚀 Create My Account';btn.disabled=false;showToast(msg);};
+  btn.textContent='Creating account...';
+  btn.disabled=true;
+
+  try{
+    if(!PX.configured) return reset('Setup needed: add Supabase keys in js/config.js');
+
+    const val=id=>document.getElementById(id).value.trim();
+    const selected=[...document.querySelectorAll('.subj-pill.selected')].map(el=>el.querySelector('span:nth-child(2)').textContent.trim());
+    const allSubjs=[...new Set([...selected,...customSubjects])];
+    const exam=document.querySelector('.exam-card.selected')?.dataset.exam||'custom';
+    const fullName=(val('reg-fname')+' '+val('reg-lname')).trim();
+
+    const prefs={};
+    document.querySelectorAll('.pref-row').forEach(r=>{
+      prefs[r.querySelector('.pref-info-title').textContent.trim()]=r.querySelector('.toggle').classList.contains('on');
+    });
+
+    const profileFields={
+      email:val('reg-email'),
+      full_name:fullName,
+      phone:val('reg-phone')||null,
+      dob:val('reg-dob')||null,
+      bio:val('reg-bio')||null,
+      class_level:val('reg-class')||null,
+      board:val('reg-board')||null,
+      school:val('reg-school')||null,
+      exam,
+      target_year:parseInt(val('reg-year'))||null,
+      daily_goal:document.querySelector('.time-pill.selected')?.textContent.trim()||null,
+      study_time:val('reg-study-time')||null,
+      prefs,
+      referral_code:val('reg-referral')||null,
+      onboarded:true,
+    };
+    if(regPhoto) profileFields.avatar_url=regPhoto;
+
+    // Subject cards, with topics pulled from the syllabus table
+    let syllabus=[];
+    try{syllabus=await PX.getSyllabus(exam);}catch(e){}
+    const topicsBy={};
+    syllabus.forEach(r=>{topicsBy[r.subject]=r.topics||[];});
+    const subjectRows=allSubjs.map((name,i)=>({
+      name,
+      sub:(topicsBy[name]||[]).slice(0,2).join(' & ')||'My Subject',
+      color:SUBJECT_COLORS[i%SUBJECT_COLORS.length],
+      fill:i%SUBJECT_COLORS.length,
+    }));
+
+    // New email account: create it now
+    let session=await PX.getSession();
+    if(!session){
+      const res=await PX.signUpEmail(profileFields.email,document.getElementById('reg-password').value,fullName);
+      session=res.session;
+      if(!session){
+        // Supabase "Confirm email" is ON: keep the form until their first sign-in
+        PX.setPending({email:profileFields.email,profile:profileFields,subjects:subjectRows});
+        showCheckEmail(profileFields.email);
+        return;
+      }
+    }
+
+    await PX.saveProfile(profileFields);
+    await PX.upsertSubjects(subjectRows);
+    showRegSuccess(allSubjs);
+  }catch(e){
+    reset(e.message||'Something went wrong. Please try again.');
+  }
+}
+
+function showRegSuccess(allSubjs){
+  document.querySelectorAll('.reg-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('rsec-success').classList.add('active');
+  document.getElementById('step-bar-fill').style.width='100%';
+  document.querySelectorAll('.reg-step').forEach(s=>{
+    s.classList.remove('active');s.classList.add('done');
+    s.querySelector('.reg-step-num').innerHTML='<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+  });
+  const tags=document.getElementById('success-tags');
+  tags.innerHTML=allSubjs.slice(0,6).map(s=>`<div class="success-tag">📚 ${esc(s)}</div>`).join('');
+  if(allSubjs.length>6) tags.innerHTML+=`<div class="success-tag">+${allSubjs.length-6} more</div>`;
+}
+
+function showCheckEmail(email){
+  showRegSuccess([]);
+  const box=document.getElementById('rsec-success');
+  box.querySelector('.success-icon').textContent='📧';
+  box.querySelector('.success-title').textContent='Check your inbox';
+  box.querySelector('.success-sub').textContent='We sent a confirmation link to '+email+'. Confirm it, then sign in and your profile will be saved. No email? You may already have an account, so try signing in.';
+  const b=box.querySelector('.success-btn');
+  b.textContent='Back to Sign In';
+  b.onclick=()=>showPage('login');
+}
+
+// ═══════════════════════════════════
+// GO TO DASHBOARD
+// ═══════════════════════════════════
+function goToDashboard(){
+  window.location.href='app.html';
+}
+
+// ═══════════════════════════════════
+// BOOT: already signed in? (also handles the return from Google)
+// ═══════════════════════════════════
+async function boot(){
+  if(!PX.configured){
+    showLoginError('Setup needed: add your Supabase URL and anon key in js/config.js');
+    return;
+  }
+  try{
+    const session=await PX.getSession();
+    if(session) await routeAfterAuth();
+  }catch(e){
+    showLoginError(e.message);
+  }
+}
+
+// ═══════════════════════════════════
+// INIT
+// ═══════════════════════════════════
+renderSubjectsPicker();
+boot();
+</script>
+</body>
+</html>
